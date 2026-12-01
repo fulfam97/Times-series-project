@@ -1,32 +1,280 @@
 ================================================================================
-  PREVOIR LE COURS DE L'OR : LE NOTEBOOK 04_ml EXPLIQUÉ SIMPLEMENT
+  PRÉVOIR LE COURS DE L'OR PAR MACHINE LEARNING
+  Dossier de préparation à la soutenance (notebook 04_ml)
 ================================================================================
 
-Données utilisées : du 03/01/2005 au 24/11/2026.
+Données : du 03/01/2005 au 24/11/2026.
 
 
 SOMMAIRE
 --------
-  Étape 0  - L'idée générale (à lire en premier)
-  Étape 1  - Les données
-  Étape 2  - Ce qu'on cherche à prévoir
-  Étape 3  - Vérifier les données avant de modéliser
-  Étape 4  - Fabriquer les variables explicatives
-  Étape 5  - Éviter de tricher (la fuite d'information)
-  Étape 6  - Découper le temps
-  Étape 7  - Choisir des références à battre
-  Étape 8  - Les modèles
-  Étape 9  - Régler les modèles
-  Étape 10 - Mesurer les erreurs
-  Étape 11 - Le test de Diebold-Mariano
-  Étape 12 - Les résultats
-  Étape 13 - Les limites
-  Annexe A - Questions possibles à la soutenance
-  Annexe B - Petit lexique
 
+  PARTIE A - MODE D'EMPLOI
+      A.1  Où trouver chaque point du barème
+      A.2  Le projet en 30 secondes (à connaître par cœur)
+
+  PARTIE B - LA PRÉSENTATION
+      B.1  Conseils pour les diapositives
+      B.2  Conseils pour l'oral
+      B.3  Plan diapo par diapo, avec le texte à dire
+      B.4  Diapos de secours (pour les questions)
+      B.5  Version courte
+
+  PARTIE C - COMPRENDRE LE FOND, ÉTAPE PAR ÉTAPE
+      Étape 1   Le sujet
+      Étape 2   Les données
+      Étape 3   Les cibles
+      Étape 4   Les vérifications avant de modéliser
+      Étape 5   Les variables explicatives
+      Étape 6   La fuite d'information
+      Étape 7   Le découpage du temps
+      Étape 8   Les références à battre
+      Étape 9   Les modèles
+      Étape 10  Le réglage
+      Étape 11  La mesure des erreurs
+      Étape 12  Le test de Diebold-Mariano
+      Étape 13  Les résultats et leur interprétation
+      Étape 14  Les difficultés rencontrées
+      Étape 15  Les limites
+
+  PARTIE D - APPROFONDISSEMENT ET PERSPECTIVES
+
+  PARTIE E - QUESTIONS DU JURY
+
+  PARTIE F - AIDE-MÉMOIRE
+      F.1  Les chiffres à retenir
+      F.2  Les formules
+      F.3  Lexique
+      F.4  Références bibliographiques
+
+
+################################################################################
+  PARTIE A - MODE D'EMPLOI
+################################################################################
+
+A.1 Où trouver chaque point du barème
+-------------------------------------
+  Critère                                     Points   Où se préparer
+  ------------------------------------------  ------   ------------------------
+  Qualité des diapositives                      3      B.1, B.3
+  Qualité globale de l'oral                     3      B.2, B.3, B.5
+  Présentation du projet : sujet, méthodes,     8      B.3, partie C
+  difficultés, résultats et interprétation             (étapes 13 et 14 surtout)
+  Approfondissement et ouverture                3      Partie D
+  Réponses aux questions du jury                3      Partie E, B.4, partie F
+
+Le plus gros bloc (8 points) demande quatre choses. Chacune doit être visible :
+  1. une présentation courte du sujet ;
+  2. les méthodes ;
+  3. les difficultés rencontrées ;
+  4. les résultats ET leur interprétation.
+
+
+A.2 Le projet en 30 secondes (à connaître par cœur)
+---------------------------------------------------
+"Nous cherchons à prévoir le cours de l'or un jour à l'avance, sur deux plans :
+la direction du mouvement et son amplitude. Nous comparons des modèles linéaires
+et du gradient boosting à des méthodes très simples, sur 600 jours que les
+modèles n'ont pas servi à régler. La direction n'est pratiquement pas
+prévisible. Pour l'amplitude, le boosting fait environ 1,7 % mieux que la
+référence, mais ce gain n'est pas solidement établi."
+
+
+################################################################################
+  PARTIE B - LA PRÉSENTATION
+################################################################################
+
+B.1 Conseils pour les diapositives (3 points)
+---------------------------------------------
+  - Une idée par diapo.
+  - Un titre qui donne la conclusion : "La direction n'est pas prévisible"
+    plutôt que "Résultats".
+  - Peu de texte : 3 à 5 lignes courtes. Les phrases se disent à l'oral.
+  - Des chiffres arrondis. Dans un tableau, 4 à 5 lignes, la meilleure en gras.
+  - Des graphiques lisibles du fond de la salle : axes nommés, légende grande.
+  - Les mêmes couleurs d'une diapo à l'autre (un modèle = une couleur).
+  - Numéroter les diapos : le jury pourra y revenir.
+
+Graphiques disponibles
+  Le notebook en produit deux. Ils s'affichent sous les cellules et sont
+  enregistrés dans le dossier figures/ quand on l'exécute :
+    04_diag_series.png   les rendements, leur autocorrélation (ACF et PACF)
+    04_diag_modele.png   les variables importantes, et les prévisions
+                         d'amplitude sur 600 jours
+  Les textes de ces images sont petits : pour les diapos, découper chaque
+  panneau ou le retracer en plus grand.
+
+
+B.2 Conseils pour l'oral (3 points)
+-----------------------------------
+  - Annoncer le plan au début.
+  - Faire une phrase de transition entre deux diapos (elles sont proposées
+    ci-dessous).
+  - Définir un mot technique la première fois : "stationnaire, c'est-à-dire au
+    comportement stable dans le temps".
+  - Montrer du doigt ce dont on parle sur le graphique.
+  - Dire un résultat, puis ce qu'il signifie. Un chiffre seul ne parle pas.
+  - Assumer un résultat négatif : "nous n'avons pas trouvé de signal" est une
+    conclusion, à condition d'expliquer comment on l'a vérifié.
+  - Répéter à voix haute avec un chronomètre au moins deux fois.
+
+
+B.3 Plan diapo par diapo (environ 8 min 30, à adapter à la durée imposée)
+-------------------------------------------------------------------------
+
+DIAPO 1 - La question                                              (0 min 30)
+  À afficher :
+    - Peut-on prévoir l'or un jour à l'avance ?
+    - Deux questions : la direction ? l'amplitude ?
+    - Plan : données, méthode, résultats, difficultés, perspectives
+  À dire :
+    "Nous nous demandons si le passé permet de prévoir le cours de l'or du
+    lendemain. Nous séparons deux questions : va-t-il monter ou baisser, et
+    va-t-il beaucoup bouger ? Elles n'ont pas du tout la même réponse."
+  Transition : "Commençons par les données."
+
+DIAPO 2 - Les données : on modélise les variations                 (1 min 00)
+  À afficher :
+    - Or (GC=F), 5 505 jours, 2005 à 2026
+    - 5 indicateurs : dollar, VIX, taux 10 ans, pétrole, S&P 500
+    - Cibles : rendement r(t) et amplitude |r(t)|
+    - Graphique des rendements (panneau gauche de 04_diag_series.png)
+  À dire :
+    "Le prix passe d'environ 400 à plusieurs milliers de dollars : il n'est pas
+    stationnaire. Nous modélisons donc sa variation quotidienne, qui l'est,
+    d'après les tests ADF et KPSS. Sur le graphique, on voit que les périodes
+    agitées viennent par paquets, par exemple en 2008 ou en 2020. C'est la
+    première piste : l'agitation semble avoir de la mémoire, pas la direction."
+  Transition : "Comment donner ce passé à un modèle ?"
+
+DIAPO 3 - Des variables construites sans regarder le futur         (1 min 00)
+  À afficher :
+    - 24 variables de prix : retards, tendances, agitation récente
+    - 10 variables extérieures
+    - Règle : pour le jour t, seulement ce qui est connu à t-1
+    - Test anti-fuite automatique
+  À dire :
+    "Chaque ligne du tableau est un jour, décrit uniquement par son passé. Le
+    risque principal est la fuite d'information : utiliser sans le vouloir une
+    donnée du futur, ce qui donne de très bons scores qui ne valent rien. Tout
+    est décalé d'un jour. Et nous le vérifions : nous déformons volontairement
+    les données à partir d'une date, et les variables jusqu'à cette date ne
+    doivent pas changer."
+  Transition : "La même prudence s'applique à l'évaluation."
+
+DIAPO 4 - Un protocole qui respecte le temps                       (0 min 45)
+  À afficher (schéma) :
+    | Réglage 2005 à 07/2024 | Évaluation 600 jours | Test 3 jours |
+    Évaluation : 10 blocs de 60 jours, apprentissage sur tout le passé
+  À dire :
+    "Les dates ne sont jamais mélangées. Les réglages sont choisis sur la
+    période ancienne. Ensuite, sur 600 jours, le modèle réapprend avant chaque
+    bloc de 60 jours puis prévoit ce bloc, comme on le ferait en pratique."
+  Transition : "Quels modèles avons-nous comparés, et à quoi ?"
+
+DIAPO 5 - Des modèles face à des méthodes très simples             (1 min 00)
+  À afficher :
+    Références : "rien ne bouge", moyenne passée, moyenne pondérée (EWMA)
+    Modèles    : Ridge, HAR, Gradient Boosting
+    Erreurs    : MAE (rendement), RMSE (amplitude), test de Diebold-Mariano
+  À dire :
+    "Un score seul ne veut rien dire : chaque modèle doit battre une méthode
+    naïve. Ridge est une régression linéaire qui freine les poids, adaptée à des
+    variables qui se ressemblent. HAR résume l'agitation de la veille, de la
+    semaine et du mois. Le boosting additionne de petits arbres et peut capter
+    des effets de seuil. Enfin, un test statistique indique si un écart peut
+    venir du hasard."
+  Transition : "Première réponse : la direction."
+
+DIAPO 6 - La direction n'est pratiquement pas prévisible           (1 min 00)
+  À afficher :
+    Modèle                    MAE        Sens deviné
+    Ridge (prix + macro)      0,01060    55,8 %
+    Moyenne historique        0,01060    55,3 %
+    Rendement nul             0,01064    -
+    Boosting (prix + macro)   0,01065    55,3 %
+  À dire :
+    "Ridge bat la prévision nulle de 0,35 %, avec une p-value de 0,03. On
+    pourrait croire à un signal. Mais la simple moyenne historique fait presque
+    exactement pareil. Le gain vient donc de la hausse générale de l'or sur la
+    période, pas de nos variables. De même, 55,8 % de bonnes directions semble
+    bien, mais répondre 'hausse' tous les jours donne déjà 55,3 %."
+  Transition : "L'amplitude raconte une autre histoire."
+
+DIAPO 7 - Amplitude : un gain encourageant, pas établi             (1 min 30)
+  À afficher :
+    Modèle                    RMSE       Écart      p
+    Boosting (prix + macro)   0,00999    -1,7 %     0,15
+    HAR                       0,01013    -0,3 %     0,60
+    EWMA (référence)          0,01016     0         -
+    Moyenne 22 jours          0,01025    +0,9 %     0,12
+    + graphique de droite de 04_diag_modele.png
+  À dire :
+    "Le boosting avec les indicateurs extérieurs est le meilleur et gagne 9
+    blocs sur 10. Mais le gain n'est que de 1,7 % et le test ne permet pas
+    d'écarter le hasard. Sur le graphique, la prévision suit les changements de
+    régime, mais pas les pics isolés. Une moyenne pondérée très simple capte
+    déjà presque tout."
+  Transition : "Arriver à ces conclusions a posé plusieurs difficultés."
+
+DIAPO 8 - Les difficultés rencontrées                              (1 min 00)
+  À afficher :
+    - Signal très faible : le choix de la référence change la conclusion
+    - Première validation trop courte (160 jours) et optimiste
+    - Test anti-fuite trop faible, remplacé
+    - Significativité sensible à la méthode de calcul
+    - Données anciennes parfois incohérentes
+  À dire :
+    "Notre première validation portait sur 160 jours seulement et servait à la
+    fois à régler et à noter les modèles : nous l'avons séparée et allongée.
+    Notre premier test anti-fuite ne pouvait pas détecter l'usage de la donnée
+    du jour même : nous l'avons remplacé. Enfin, le niveau de preuve dépend de la
+    façon de calculer le test, ce qui nous rend prudents."
+  Transition : "Pour conclure."
+
+DIAPO 9 - Conclusion et perspectives                               (0 min 45)
+  À afficher :
+    - Direction : pas de signal exploitable
+    - Amplitude : en partie prévisible, gain du ML modeste
+    - Perspectives : meilleure mesure de la volatilité, volatilité implicite,
+      horizons plus longs, intervalles de prévision
+  À dire :
+    "À un jour, nous ne savons pas prévoir le sens de l'or, ce qui est cohérent
+    avec un marché efficient. Son agitation se prévoit en partie. La suite la
+    plus prometteuse nous semble être de mieux mesurer cette agitation, avant de
+    compliquer les modèles."
+
+
+B.4 Diapos de secours (à placer après la conclusion)
+----------------------------------------------------
+Ne pas les présenter. Les ouvrir si une question s'y rapporte.
+  S1  Tests de stationnarité et d'autocorrélation (étape 4)
+  S2  Liste des 34 variables (étape 5)
+  S3  Ridge, HAR, boosting : formules (partie F.2)
+  S4  Hyperparamètres retenus (étape 10)
+  S5  Test de Diebold-Mariano et vérifications HAC (étapes 12 et 13)
+  S6  Importance des variables (graphique de gauche)
+  S7  Test sur les 3 derniers jours (étape 13)
+
+
+B.5 Version courte (environ 5 minutes)
+--------------------------------------
+  Diapo 1                     20 s
+  Diapo 2                     45 s
+  Diapos 3 et 4 fusionnées    50 s
+  Diapo 5                     35 s
+  Diapo 6                     50 s
+  Diapo 7                     60 s
+  Diapo 8 (3 difficultés)     30 s
+  Diapo 9                     20 s
+
+
+################################################################################
+  PARTIE C - COMPRENDRE LE FOND, ÉTAPE PAR ÉTAPE
+################################################################################
 
 ================================================================================
-ÉTAPE 0 - L'IDÉE GÉNÉRALE
+ÉTAPE 1 - LE SUJET
 ================================================================================
 
 La question : peut-on deviner aujourd'hui ce que fera le cours de l'or demain ?
@@ -36,28 +284,24 @@ On la découpe en deux :
   2. L'AMPLITUDE : va-t-il beaucoup bouger ou rester calme ?
 
 La démarche tient en une phrase : on montre au modèle le passé, on lui demande
-de prévoir le jour suivant, puis on compare sa réponse à ce qui s'est
-réellement passé.
+de prévoir le jour suivant, puis on compare sa réponse à ce qui s'est passé.
 
-La réponse trouvée :
-  - Direction : pratiquement impossible à prévoir.
-  - Amplitude : un petit gain, mais pas assez solide pour être considéré comme
-    prouvé.
+Pourquoi c'est intéressant : l'or sert de placement et de valeur refuge. Prévoir
+son agitation aide à mesurer un risque, même sans savoir dans quel sens il ira.
 
 
 ================================================================================
-ÉTAPE 1 - LES DONNÉES
+ÉTAPE 2 - LES DONNÉES
 ================================================================================
 
 Deux fichiers dans le dossier data/ :
 
   gold_daily.csv
-      Le prix de l'or jour par jour (contrat GC=F, source Yahoo Finance).
-      5 505 jours de bourse. On utilise le prix de clôture (le dernier prix
-      de la journée).
+      Le prix de l'or jour par jour (contrat à terme GC=F, source Yahoo
+      Finance). 5 505 jours de bourse. On utilise le prix de clôture.
 
   covariates_daily.csv
-      Cinq indicateurs extérieurs à l'or :
+      Cinq indicateurs extérieurs :
         DXY      force du dollar face à d'autres monnaies
         VIX      "indice de la peur" sur les actions américaines
         TNX_10Y  taux d'intérêt américain à 10 ans
@@ -66,329 +310,275 @@ Deux fichiers dans le dossier data/ :
 
 
 ================================================================================
-ÉTAPE 2 - CE QU'ON CHERCHE À PRÉVOIR
+ÉTAPE 3 - LES CIBLES
 ================================================================================
 
-Pourquoi pas le prix directement ?
-----------------------------------
-Le prix de l'or est passé d'environ 400 à plusieurs milliers de dollars. Un
-modèle entraîné sur de petits prix ne sait pas quoi faire avec de grands prix.
+Pourquoi pas le prix directement ? Il est passé d'environ 400 à plusieurs
+milliers de dollars. Un modèle entraîné sur de petits prix ne sait pas quoi
+faire avec de grands prix.
 
-On prévoit donc la VARIATION d'un jour à l'autre, appelée log-rendement :
+On prévoit donc la VARIATION d'un jour à l'autre, le log-rendement :
 
       r(t) = ln( P(t) ) - ln( P(t-1) )
 
-      P(t)   = prix du jour t
-      P(t-1) = prix de la veille
+Pour de petites variations, c'est presque le pourcentage. r = 0,01 veut dire
+"environ +1 %".
 
-Pour de petites variations, c'est presque le pourcentage de hausse ou de baisse.
-Exemple : r = 0,01 veut dire "environ +1 %".
+Pour revenir à un prix :  prix prévu = prix de la veille x exp(rendement prévu)
 
-Pour revenir à un prix prévu :
+  Cible 1 : r(t)      le rendement, avec son signe
+  Cible 2 : |r(t)|    l'amplitude, sans le signe (-2 % et +2 % comptent pour 2 %)
 
-      prix prévu = prix de la veille x exp( rendement prévu )
-
-Les deux cibles
----------------
-  Cible 1 : r(t)      le rendement, avec son signe (hausse ou baisse)
-  Cible 2 : |r(t)|    l'amplitude, sans le signe (un -2 % et un +2 % comptent
-                      tous les deux comme 2 %)
-
-L'amplitude est une façon simple de mesurer l'agitation du marché (la
-volatilité). C'est une mesure très bruitée : une seule journée renseigne mal
-sur le niveau général d'agitation.
+L'amplitude est une façon simple de mesurer la volatilité (l'agitation). C'est
+une mesure très bruitée : une seule journée renseigne mal sur le niveau général
+d'agitation.
 
 
 ================================================================================
-ÉTAPE 3 - VÉRIFIER LES DONNÉES AVANT DE MODÉLISER
+ÉTAPE 4 - LES VÉRIFICATIONS AVANT DE MODÉLISER
 ================================================================================
 
-3.1 Qualité
------------
-Aucune valeur manquante, aucune date en double, aucun prix négatif. Les écarts
-de 2 à 5 jours entre deux dates sont des week-ends et des jours fériés.
+Qualité du prix de clôture
+  Aucune valeur manquante, aucune date en double, aucun prix négatif ou nul. Les
+  écarts de 2 à 5 jours sont des week-ends et des jours fériés.
 
-3.2 Stationnarité
------------------
-En mots simples : une série est stationnaire si son comportement général (sa
-moyenne, sa dispersion) reste stable dans le temps. Les modèles apprennent
-beaucoup mieux sur ce type de série.
-
-On utilise deux tests qui partent d'hypothèses opposées :
-  ADF  : suppose au départ que la série N'EST PAS stationnaire.
-  KPSS : suppose au départ que la série EST stationnaire.
+Stationnarité (comportement stable dans le temps)
+  Deux tests partent d'hypothèses opposées :
+    ADF  : suppose au départ que la série N'EST PAS stationnaire.
+    KPSS : suppose au départ que la série EST stationnaire.
 
   Série              p-value ADF    p-value KPSS    Conclusion
   Log du prix        0,62           0,01            non stationnaire
   Log-rendement      < 0,001        0,10            stationnaire
 
-(La bibliothèque limite les p-values du KPSS entre 0,01 et 0,10.)
+  (La bibliothèque limite les p-values du KPSS entre 0,01 et 0,10.)
 
-Conclusion : on a raison de modéliser les rendements.
+Autocorrélation (hier renseigne-t-il sur aujourd'hui ?)
+  Test de Ljung-Box sur 10 jours de retard :
+    Rendements            p = 0,017    lien très faible
+    Rendements au carré   p < 0,001    lien très fort
 
-3.3 Autocorrélation
--------------------
-Question : ce qui s'est passé hier renseigne-t-il sur aujourd'hui ?
-Le test de Ljung-Box (sur 10 jours de retard) répond.
+  La deuxième ligne signifie que les jours agités se suivent, et les jours
+  calmes aussi. C'est la structure la plus nette des données.
 
-  Rendements            p = 0,017    un lien très faible est détecté
-  Rendements au carré   p < 0,001    un lien très fort
-
-La deuxième ligne signifie que les jours agités se suivent, et que les jours
-calmes aussi. C'est la structure la plus nette des données.
-
-La première ligne est à prendre avec prudence : quand l'agitation varie dans le
-temps, ce test a tendance à voir des liens qui n'existent pas vraiment.
+  La première est à prendre avec prudence : quand l'agitation varie dans le
+  temps, ce test a tendance à détecter des liens trop souvent. Sur le graphique
+  ACF, les corrélations des rendements sont d'ailleurs proches de zéro.
 
 
 ================================================================================
-ÉTAPE 4 - FABRIQUER LES VARIABLES EXPLICATIVES
+ÉTAPE 5 - LES VARIABLES EXPLICATIVES
 ================================================================================
 
-Un modèle de machine learning ne sait pas ce qu'est le temps. On lui prépare un
-tableau :
-      une ligne = un jour
-      les colonnes = des résumés du passé
-      la dernière colonne = ce qu'il faut deviner
+Le modèle ne sait pas ce qu'est le temps. On lui prépare un tableau : une ligne
+par jour, des colonnes qui résument le passé, et la valeur à deviner.
 
-4.1 Les 24 variables tirées du prix de l'or
--------------------------------------------
-  ret_lag1 à ret_lag10      (10)  les rendements des 10 derniers jours
+Les 24 variables tirées du prix de l'or
+  ret_lag1 à ret_lag10      (10)  rendements des 10 derniers jours
   ret_mean_5, _22, _60       (3)  rendement moyen sur 1 semaine, 1 mois,
                                   3 mois : la tendance
   ret_std_5, _22, _60        (3)  écart-type : l'agitation sur ces périodes
   abs_lag1                   (1)  amplitude de la veille
   abs_mean_5, _22, _60       (3)  amplitude moyenne
-  abs_ewma                   (1)  amplitude moyenne qui donne plus de poids
-                                  aux jours récents
-  vol_ratio                  (1)  agitation de la semaine / agitation des
-                                  3 mois. Au-dessus de 1 : ça s'agite
+  abs_ewma                   (1)  amplitude moyenne donnant plus de poids aux
+                                  jours récents
+  vol_ratio                  (1)  agitation de la semaine / des 3 mois.
+                                  Au-dessus de 1 : ça s'agite
   dist_ma20                  (1)  écart entre le prix de la veille et sa
                                   moyenne sur 20 jours
   dow                        (1)  jour de la semaine (connu à l'avance)
 
-4.2 Les 10 variables extérieures
---------------------------------
-  DXY_ret_lag1, DXY_ret_5j          variation du dollar (1 jour, 5 jours)
-  SP500_ret_lag1, SP500_ret_5j      variation des actions
-  OIL_ret_lag1, OIL_ret_5j          variation du pétrole
-  TNX_diff_lag1, TNX_diff_5j        variation du taux à 10 ans
+Les 10 variables extérieures
+  DXY_ret_lag1, DXY_ret_5j          dollar (1 jour, 5 jours)
+  SP500_ret_lag1, SP500_ret_5j      actions
+  OIL_ret_lag1, OIL_ret_5j          pétrole
+  TNX_diff_lag1, TNX_diff_5j        taux à 10 ans
   VIX_lag1, VIX_diff_lag1           niveau et variation de la peur
 
-Pourquoi elles ? Ce sont des idées économiques de départ, à tester :
+Idées économiques de départ (des hypothèses à tester, pas des résultats) :
   - l'or se paie en dollars ;
   - l'or ne rapporte pas d'intérêts, donc les taux comptent ;
   - en période de peur, l'or sert souvent de refuge ;
   - le pétrole renseigne sur l'inflation.
 
-4.3 Petits traitements
-----------------------
+Traitements
   - Les indicateurs sont alignés sur les dates de l'or.
-  - Si un jour manque, on reprend la dernière valeur connue (jamais une valeur
-    future).
-  - En avril 2020, le pétrole a eu un prix négatif. Le logarithme n'existe pas
-    dans ce cas : la valeur est traitée comme manquante.
-  - Les 61 premiers jours sont retirés, car les moyennes sur 60 jours n'y sont
-    pas encore calculables. Il reste 5 444 jours.
+  - Un trou est comblé par la dernière valeur connue (jamais une valeur future).
+  - Le prix négatif du pétrole en avril 2020 est traité comme manquant (le
+    logarithme n'existe pas).
+  - Les 61 premiers jours sont retirés (moyennes sur 60 jours non calculables).
+    Il reste 5 444 jours.
 
 
 ================================================================================
-ÉTAPE 5 - ÉVITER DE TRICHER (LA FUITE D'INFORMATION)
+ÉTAPE 6 - LA FUITE D'INFORMATION
 ================================================================================
-
-C'est le point le plus important.
 
 Il y a FUITE quand le modèle utilise une information qu'on n'aurait pas eue au
-moment de prévoir. C'est comme réviser un examen avec le corrigé : la note est
+moment de prévoir. C'est réviser un examen avec le corrigé : la note est
 excellente, mais elle ne veut rien dire.
 
-Règle : pour prévoir le jour t, on n'utilise que ce qui est connu à la fin du
-jour t-1.
-
-  Piège possible                         Protection dans le notebook
-  -------------------------------------  --------------------------------------
-  Moyenne qui inclut le jour à prévoir   décalage d'un jour : shift(1)
-  Indicateur extérieur du même jour      décalage d'un jour
-  Boucher un trou avec une valeur future on n'utilise que la valeur passée
-                                         (ffill)
-  Normaliser avec toutes les données     normalisation apprise sur
-                                         l'entraînement seul
-  Mélanger les dates au hasard           découpage dans l'ordre du temps
-  Arrêt automatique du boosting avec     désactivé (early_stopping=False)
+  Piège possible                            Protection
+  ----------------------------------------  ------------------------------------
+  Moyenne qui inclut le jour à prévoir      décalage d'un jour : shift(1)
+  Indicateur extérieur du même jour         décalage d'un jour
+  Combler un trou avec une valeur future    valeur passée uniquement (ffill)
+  Normaliser avec toutes les données        normalisation sur l'entraînement
+  Mélanger les dates                        découpage dans l'ordre du temps
+  Arrêt automatique du boosting avec        désactivé (early_stopping=False)
   tirage au hasard
-  Régler le modèle sur la période notée  réglage sur des dates plus anciennes
+  Régler sur la période notée               réglage sur des dates antérieures
 
 Le test automatique
--------------------
   1. On choisit une date t0.
-  2. On déforme volontairement les prix et les indicateurs à partir de t0.
+  2. On déforme les prix et les indicateurs à partir de t0.
   3. On recalcule toutes les variables.
-  4. Jusqu'à t0 inclus, elles ne doivent pas avoir changé d'un iota.
+  4. Jusqu'à t0 inclus, elles ne doivent pas avoir changé.
 
-Si une variable avait regardé le jour même ou le futur, elle changerait et le
-test échouerait.
+Si une variable utilisait le jour même ou le futur, le test échouerait.
 
-Limite : ce test vérifie la fabrication des variables, à une date. Il ne
-vérifie pas les heures de clôture des différents marchés. Le décalage d'un jour
-est la précaution prise pour cela.
+Limite : il vérifie la fabrication des variables, à une date. Il ne vérifie pas
+les heures de clôture des différents marchés ; le décalage d'un jour est la
+précaution prise pour cela.
 
 
 ================================================================================
-ÉTAPE 6 - DÉCOUPER LE TEMPS
+ÉTAPE 7 - LE DÉCOUPAGE DU TEMPS
 ================================================================================
-
-On coupe l'historique en trois morceaux qui se suivent :
 
   |<----------- RÉGLAGE ----------->|<--- ÉVALUATION --->|<- TEST ->|
    04/04/2005            03/07/2024  05/07/2024           20/11/2026
                                            19/11/2026     24/11/2026
           4 841 jours                      600 jours         3 jours
 
-  Réglage    : choisir les paramètres des modèles.
-  Évaluation : comparer les modèles sur des jours non utilisés pour le réglage.
-  Test       : un dernier contrôle.
-
-La fenêtre qui grandit
-----------------------
-Les 600 jours d'évaluation sont coupés en 10 blocs de 60 jours.
+La fenêtre qui grandit (600 jours = 10 blocs de 60 jours)
 
   Bloc 1  : [========= apprendre =========][prévoir]
   Bloc 2  : [============ apprendre ============][prévoir]
   ...
   Bloc 10 : [=================== apprendre ===================][prévoir]
 
-Pour chaque bloc, le modèle réapprend sur tout le passé disponible, puis prévoit
-les 60 jours suivants, un jour à la fois. On imite ce qui se passerait dans la
-vraie vie.
+Avant chaque bloc, le modèle réapprend sur tout le passé, puis prévoit les 60
+jours suivants, chacun à partir des données de la veille.
 
-Pourquoi ne pas mélanger les jours au hasard ? Parce qu'on apprendrait avec le
-futur pour deviner le passé.
+Pourquoi ne pas mélanger les jours ? On apprendrait avec le futur pour deviner
+le passé.
 
-Pourquoi 600 jours ? Une période courte peut être chanceuse ou particulière.
-600 jours couvrent environ deux ans et demi. Ce nombre reste un choix, il n'a
-pas été optimisé.
+Pourquoi 600 jours ? Une période courte peut être particulière. 600 jours
+couvrent environ deux ans et demi. C'est un choix, il n'a pas été optimisé.
 
-À savoir : le marché a été plus agité pendant l'évaluation (écart-type de
-1,49 % par jour) qu'avant (1,12 %).
+Le marché a été plus agité pendant l'évaluation (écart-type de 1,49 % par jour)
+qu'avant (1,12 %).
 
 
 ================================================================================
-ÉTAPE 7 - CHOISIR DES RÉFÉRENCES À BATTRE
+ÉTAPE 8 - LES RÉFÉRENCES À BATTRE
 ================================================================================
 
-Un score seul ne dit rien. Il faut le comparer à une méthode très simple. Si un
-modèle compliqué ne fait pas mieux, il ne sert à rien.
+Si un modèle compliqué ne fait pas mieux qu'une méthode naïve, il ne sert à rien.
 
-Pour le rendement :
-  - Rendement nul : "demain, le prix ne bouge pas".
-  - Moyenne historique : "demain, le prix fait comme en moyenne dans le passé"
-    (une petite hausse).
+Pour le rendement
+  - Rendement nul       : "demain, le prix ne bouge pas".
+  - Moyenne historique  : "demain ressemble à la moyenne de tout le passé" (une
+                          petite hausse).
 
-Pour l'amplitude :
-  - EWMA : moyenne des amplitudes passées, où les jours récents comptent plus.
-    Chaque jour plus ancien pèse 0,94 fois le suivant. Cette valeur est un
-    usage courant en finance ; elle n'est pas réglée ici.
-  - Moyenne sur 22 jours : la moyenne du dernier mois.
+Pour l'amplitude
+  - EWMA              : moyenne des amplitudes passées où les jours récents
+                        comptent plus (chaque jour plus ancien pèse 0,94 fois le
+                        suivant ; valeur d'usage en finance, non réglée ici).
+  - Moyenne 22 jours  : la moyenne du dernier mois.
 
 
 ================================================================================
-ÉTAPE 8 - LES MODÈLES
+ÉTAPE 9 - LES MODÈLES
 ================================================================================
 
-8.1 Ridge : une régression linéaire prudente
---------------------------------------------
-La régression linéaire donne un poids à chaque variable et additionne.
+Ridge : une régression linéaire prudente
+  La régression donne un poids à chaque variable et additionne. Quand les
+  variables se ressemblent, les poids peuvent devenir énormes et instables.
+  Ridge pénalise leur taille :
 
-      prévision = b0 + b1 x variable1 + b2 x variable2 + ...
+      on minimise :  somme des erreurs au carré + alpha x somme des poids^2
 
-Problème : ici, beaucoup de variables se ressemblent. La régression classique
-peut alors donner des poids énormes et instables.
+    alpha petit : presque une régression classique.
+    alpha grand : poids écrasés vers 0, modèle très prudent.
 
-Ridge ajoute une pénalité sur la taille des poids :
+  Chaque variable est d'abord mise à la même échelle (moyenne 0, écart-type 1),
+  sinon la pénalité serait injuste.
 
-      on minimise :  somme des erreurs au carré  +  alpha x somme des poids^2
+HAR : trois horloges pour l'agitation (amplitude seulement)
 
-  alpha petit : presque une régression classique.
-  alpha grand : les poids sont écrasés vers 0, le modèle est très prudent.
+      amplitude de demain = b0 + b1 x amplitude de la veille
+                               + b2 x moyenne sur 5 jours
+                               + b3 x moyenne sur 22 jours
 
-Avant cela, chaque variable est mise à la même échelle (moyenne 0, écart-type
-1), sinon la pénalité serait injuste entre variables.
+  Idée : certains investisseurs réagissent à la journée, d'autres à la semaine
+  ou au mois. Inspiré de Corsi (2009), qui utilisait des données plus fines.
 
-Pourquoi Ridge ? C'est le modèle linéaire adapté à des variables corrélées.
-
-8.2 HAR : trois horloges pour l'agitation
------------------------------------------
-Réservé à l'amplitude. C'est une régression avec seulement trois variables :
-
-      amplitude de demain = b0
-                          + b1 x amplitude de la veille
-                          + b2 x amplitude moyenne sur 5 jours
-                          + b3 x amplitude moyenne sur 22 jours
-
-Idée : des investisseurs réagissent à la journée, d'autres à la semaine ou au
-mois. Modèle inspiré de Corsi (2009), qui utilisait des données plus fines que
-les nôtres.
-
-8.3 Gradient Boosting : une équipe de petits arbres
----------------------------------------------------
-Un arbre de décision pose des questions successives :
-      "La peur est-elle élevée ?  si oui : l'agitation de la veille était-elle
-       forte ?  ..."
-
-Le boosting en construit beaucoup, l'un après l'autre :
-  1. Une première prévision très simple.
-  2. Un petit arbre apprend à corriger les erreurs restantes.
-  3. On ajoute une petite part de sa correction.
-  4. On recommence des dizaines de fois.
+Gradient Boosting : une équipe de petits arbres
+  Un arbre pose des questions successives ("la peur est-elle élevée ? si oui,
+  l'agitation d'hier était-elle forte ?"). Le boosting en construit beaucoup :
+    1. une première prévision très simple ;
+    2. un petit arbre apprend à corriger les erreurs restantes ;
+    3. on ajoute une petite part de sa correction ;
+    4. on recommence des dizaines de fois.
 
       nouveau modèle = ancien modèle + taux d'apprentissage x nouvel arbre
 
-Pourquoi lui ? Il repère tout seul des effets de seuil et des combinaisons de
-variables, qu'une droite ne voit pas.
+  Atout : il repère des effets de seuil et des combinaisons de variables.
+  Défaut : il peut apprendre le hasard par cœur (surapprentissage). D'où des
+  arbres petits et un apprentissage lent.
 
-Son défaut : il peut apprendre le hasard par cœur (surapprentissage). D'où des
-arbres petits et un apprentissage lent.
-
-
-================================================================================
-ÉTAPE 9 - RÉGLER LES MODÈLES
-================================================================================
-
-Un hyperparamètre est un bouton de réglage qu'on fixe avant l'apprentissage.
-
-Réglages du boosting :
-
-  Bouton              Rôle                                Plage essayée
-  ------------------  ----------------------------------  ---------------
-  learning_rate       taille de chaque correction         0,005 à 0,1
-  max_iter            nombre d'arbres                     50 à 399
-  max_depth           nombre de questions à la suite      2 à 4
-  max_leaf_nodes      nombre de réponses finales          4 à 23
-  min_samples_leaf    jours minimum par réponse finale    30 à 199
-  l2_regularization   frein sur les corrections           0,001 à 10
-  loss (rendement)    façon de compter les erreurs        carré ou absolu
-
-Pour Ridge, un seul bouton : alpha, entre 0,1 et 100 000.
-
-La méthode : recherche aléatoire
---------------------------------
-  - On tire 40 combinaisons de boutons au hasard.
-  - Chacune est notée sur 10 blocs de 60 jours (toujours dans l'ordre du temps).
-  - On garde la meilleure, puis on ne la change plus.
-
-Cela fait 400 apprentissages par modèle réglé. La graine aléatoire est fixée à
-42 pour pouvoir refaire le calcul.
-
-Ce que le réglage a choisi
---------------------------
-Les alpha de Ridge sont très grands (environ 7 000 à 66 000). Le réglage demande
-donc d'écraser fortement les poids : signe qu'il y a peu à apprendre. Pour le
-rendement avec indicateurs extérieurs, la prévision de Ridge est presque la même
-chaque jour (environ +0,04 %), comme la moyenne historique.
+  Version utilisée : HistGradientBoostingRegressor (scikit-learn), qui regroupe
+  les valeurs en classes pour calculer plus vite.
 
 
 ================================================================================
-ÉTAPE 10 - MESURER LES ERREURS
+ÉTAPE 10 - LE RÉGLAGE
+================================================================================
+
+Un hyperparamètre est un réglage fixé avant l'apprentissage.
+
+  Boosting             Rôle                                Plage essayée
+  -------------------  ----------------------------------  ---------------
+  learning_rate        taille de chaque correction         0,005 à 0,1
+  max_iter             nombre d'arbres                     50 à 399
+  max_depth            nombre de questions à la suite      2 à 4
+  max_leaf_nodes       nombre de réponses finales          4 à 23
+  min_samples_leaf     jours minimum par réponse finale    30 à 199
+  l2_regularization    frein sur les corrections           0,001 à 10
+  loss (rendement)     façon de compter les erreurs        carré ou absolu
+
+  Ridge : un seul réglage, alpha, entre 0,1 et 100 000.
+
+Méthode : recherche aléatoire
+  40 combinaisons tirées au hasard, chacune notée sur 10 blocs de 60 jours
+  (dans l'ordre du temps), soit 400 apprentissages par modèle. La meilleure est
+  gardée et n'est plus modifiée. Graine fixée à 42 pour refaire le calcul.
+  Critère de choix : MAE pour le rendement, erreur quadratique pour l'amplitude.
+
+Valeurs retenues (relevées en réexécutant le notebook)
+
+  Boosting, variables prix + macro     rendement      amplitude
+  learning_rate                        0,031          0,042
+  nombre d'arbres                      98             91
+  profondeur                           2              3
+  jours minimum par feuille            44             92
+  l2_regularization                    0,29           0,001
+  perte                                quadratique    quadratique
+
+  Ridge, alpha                         rendement      amplitude
+  prix                                 7 086          9 878
+  prix + macro                         65 987         7 086
+
+Lecture : les arbres sont très petits et les alpha très grands. Le réglage
+demande des modèles prudents, ce qui indique qu'il y a peu à apprendre. Pour le
+rendement avec les indicateurs, Ridge prévoit presque la même chose chaque jour
+(environ +0,04 %), comme la moyenne historique.
+
+
+================================================================================
+ÉTAPE 11 - LA MESURE DES ERREURS
 ================================================================================
 
   MAE  = moyenne des erreurs, sans le signe
@@ -399,75 +589,64 @@ Exemple avec deux erreurs, 1 et 3 :
   RMSE = racine( (1 + 9) / 2 )  = 2,24
 La RMSE punit davantage les grosses erreurs.
 
-Pourquoi la MAE pour le rendement ?
-  Quelques journées extrêmes existent. La MAE évite qu'elles dominent tout.
+MAE pour le rendement : quelques journées extrêmes existent, la MAE évite
+qu'elles dominent tout.
 
-Pourquoi la RMSE pour l'amplitude ?
-  La RMSE pousse à prévoir la MOYENNE, la MAE la MÉDIANE (la valeur du milieu).
-  Pour l'amplitude, quelques très grosses journées tirent la moyenne au-dessus
-  de la médiane. On veut l'amplitude moyenne, donc la RMSE. Avec la MAE, un
-  modèle qui prévoit trop bas serait avantagé.
+RMSE pour l'amplitude : la RMSE pousse à prévoir la MOYENNE, la MAE la MÉDIANE
+(la valeur du milieu). Quelques très grosses journées tirent la moyenne de
+l'amplitude au-dessus de la médiane. On veut l'amplitude moyenne, donc la RMSE ;
+la MAE avantagerait un modèle qui prévoit trop bas.
 
-Autres indicateurs affichés :
-  Dir.acc        part des jours où le sens (hausse/baisse) est bien deviné.
-                 Attention : dire "hausse" tous les jours donne déjà 55,3 %.
-  écart %        différence avec la référence. Négatif = mieux.
-  blocs gagnés   sur 10 blocs, combien de fois le modèle bat la référence.
-  p (DM)         voir l'étape suivante.
+Autres colonnes
+  Dir.acc        part des jours où le sens est bien deviné
+  écart %        différence avec la référence (négatif = mieux)
+  blocs gagnés   sur 10 blocs, nombre de victoires contre la référence
+  p (DM)         voir l'étape suivante
 
 
 ================================================================================
-ÉTAPE 11 - LE TEST DE DIEBOLD-MARIANO
+ÉTAPE 12 - LE TEST DE DIEBOLD-MARIANO
 ================================================================================
 
-La question : le modèle fait un peu mieux que la référence. Est-ce un vrai
-avantage ou de la chance ?
+La question : le modèle fait un peu mieux. Vrai avantage ou chance ?
 
 Image : une pièce donne 53 faces sur 100 lancers. Personne ne dirait qu'elle est
 truquée. Il faut un écart net et régulier.
 
-Le calcul :
-  1. Chaque jour : d = erreur du modèle - erreur de la référence.
-     (erreur = valeur absolue pour le rendement, carré pour l'amplitude)
-  2. On fait la moyenne de d.
-  3. On la divise par son incertitude :
-
+  1. Chaque jour : d = erreur du modèle - erreur de la référence
+     (erreur en valeur absolue pour le rendement, au carré pour l'amplitude)
+  2. Moyenne de d.
+  3. Division par son incertitude :
          DM = moyenne(d) / racine( variance(d) / nombre de jours )
-
-  4. On applique une petite correction pour échantillon fini (Harvey, Leybourne
-     et Newbold), presque égale à 1 avec 600 jours.
+  4. Petite correction pour échantillon fini (Harvey, Leybourne et Newbold),
+     presque égale à 1 avec 600 jours.
   5. On en tire une p-value.
 
 DM négatif : le modèle fait mieux que la référence.
 
-Lire la p-value
----------------
 p = 0,15 signifie : "si les deux méthodes se valaient vraiment, on verrait un
 écart au moins aussi grand environ 15 fois sur 100."
-
-  - p petite (souvent sous 0,05) : l'écart est difficile à attribuer au hasard.
+  - p petite (souvent sous 0,05) : difficile à attribuer au hasard.
   - p grande : on ne peut pas conclure.
-
-Erreurs à éviter :
   - p = 0,15 ne veut PAS dire "15 % de chances que les modèles soient égaux".
-  - Ne pas réussir à prouver une différence ne prouve pas l'égalité.
+  - Ne pas prouver une différence ne prouve pas l'égalité.
 
-Les limites du test
--------------------
+Limites
   - Le calcul du notebook suppose que l'écart d'un jour n'influence pas celui du
     lendemain.
-  - Quand on essaie plusieurs modèles, l'un peut paraître bon par hasard. Avec 5
-    modèles, une règle prudente (Bonferroni) demande p < 0,05 / 5 = 0,01.
+  - En essayant plusieurs modèles, l'un peut paraître bon par hasard. Avec 5
+    modèles d'amplitude, la règle prudente de Bonferroni demande
+    p < 0,05 / 5 = 0,01.
   - La loi habituelle du test est moins fiable quand un modèle est un cas
     particulier de l'autre (par exemple "zéro" face à Ridge).
 
 
 ================================================================================
-ÉTAPE 12 - LES RÉSULTATS
+ÉTAPE 13 - LES RÉSULTATS ET LEUR INTERPRÉTATION
 ================================================================================
 
-12.1 Le rendement (600 jours, comparaison au rendement nul)
------------------------------------------------------------
+13.1 Le rendement (600 jours, comparaison au rendement nul)
+
   Modèle                    MAE       Écart     Dir.acc   Blocs    p (DM)
   Ridge (prix + macro)      0,01060   -0,35 %   55,8 %    8/10     0,030
   Moyenne historique        0,01060   -0,34 %   55,3 %    8/10     0,031
@@ -478,15 +657,17 @@ Les limites du test
 
 ("macro" = avec les indicateurs extérieurs)
 
-Comment l'expliquer :
-  - Ridge bat "zéro" de très peu.
-  - Mais la simple moyenne historique fait presque pareil.
-  - Ce petit gain vient donc de la tendance à la hausse de l'or sur la période,
-    et non des variables.
+Ce que ça veut dire
+  - L'erreur moyenne est d'environ 1,06 % par jour pour tout le monde.
+  - Ridge bat "zéro" de très peu, mais la moyenne historique fait pareil.
+  - Le gain vient de la hausse de l'or sur la période (+0,07 % par jour en
+    moyenne, 55,3 % de jours de hausse), et non des variables.
+  - Le boosting, plus souple, ne fait pas mieux en MAE : il s'ajuste sans doute
+    à du bruit.
   - Conclusion : pas de signal exploitable pour la direction.
 
-12.2 L'amplitude (600 jours, comparaison à l'EWMA)
---------------------------------------------------
+13.2 L'amplitude (600 jours, comparaison à l'EWMA)
+
   Modèle                    RMSE      Écart     Blocs    p (DM)
   Boosting (prix + macro)   0,00999   -1,68 %   9/10     0,150
   Boosting (prix)           0,01012   -0,39 %   7/10     0,699
@@ -496,120 +677,483 @@ Comment l'expliquer :
   Ridge (prix)              0,01019   +0,31 %   4/10     0,695
   Moyenne 22 jours          0,01025   +0,88 %   4/10     0,123
 
-Comment l'expliquer :
+Ce que ça veut dire
   - Le boosting avec indicateurs extérieurs est le meilleur.
   - Le gain est petit (1,7 %) et non significatif selon le test du notebook.
-  - Ses erreurs restent liées d'un jour à l'autre (Ljung-Box p = 0,0001) : il
-    n'a pas capté toute la dynamique de l'agitation.
+  - Les indicateurs semblent aider le boosting (-1,7 % contre -0,4 % sans), mais
+    pas Ridge. Ce n'est pas testé directement : à présenter comme une
+    observation.
+  - Une méthode très simple (EWMA) fait déjà presque aussi bien.
+  - Les erreurs restent liées d'un jour à l'autre (Ljung-Box p = 0,0001) : toute
+    la dynamique de l'agitation n'est pas captée.
 
-12.3 Vérification complémentaire (pas dans le notebook)
--------------------------------------------------------
-Le test a été refait à part avec une variance qui tient compte des liens entre
-jours (méthode HAC de Newey-West) :
+Lire le graphique des prévisions
+  - La courbe grise (réalité) est très hachée, les prévisions sont lisses : on
+    prévoit un niveau moyen d'agitation, pas chaque secousse.
+  - Les pics isolés ne sont pas anticipés (le plus grand : 11,4 % le
+    30/01/2026).
+  - Après ce pic, l'EWMA reste haute plus longtemps que le boosting.
 
-  - Boosting contre EWMA : p = 0,073 (5 jours de retard) et 0,036 (20 jours),
-    au lieu de 0,150. La conclusion dépend donc de la méthode de calcul. Aucune
-    de ces valeurs n'est sous 0,01. Formulation prudente : "gain encourageant
-    mais non établi".
-  - Ridge (prix + macro) contre la moyenne historique : p = 0,85. Aucune
-    différence détectée.
+13.3 Vérifications complémentaires (calculs à part, ABSENTS du notebook)
+
+Le test a été refait avec une variance qui tient compte des liens entre jours
+(méthode HAC de Newey-West) :
+  - Boosting contre EWMA : p = 0,073 (5 jours de retard) et 0,036 (20 jours), au
+    lieu de 0,150. La conclusion dépend de la méthode. Aucune valeur n'est sous
+    0,01. Formulation prudente : "gain encourageant mais non établi".
+  - Ridge (prix + macro) contre zéro : p = 0,016 et 0,005. Contre la moyenne
+    historique : p = 0,85 et 0,84. L'écart avec "zéro" paraît solide, mais il n'y
+    a aucune différence avec la moyenne : l'interprétation ne change pas.
   - Ridge (prix + macro) contre zéro, avec un test adapté aux modèles emboîtés
-    (Clark-West, sur les erreurs au carré) : p = 0,055, juste au-dessus de 0,05.
+    (Clark-West, sur les erreurs au carré) : p = 0,055.
 
-12.4 Quelles variables comptent pour l'amplitude ?
---------------------------------------------------
-Méthode (importance par permutation) : on mélange une colonne au hasard et on
-regarde de combien l'erreur augmente. Plus elle augmente, plus la variable
-servait.
+13.4 Quelles variables comptent pour l'amplitude ?
 
-En tête : la tendance sur 22 et 60 jours et l'écart à la moyenne sur 20 jours.
-Viennent ensuite l'amplitude récente, puis le VIX et les actions.
+Importance par permutation : on mélange une colonne au hasard et on regarde de
+combien l'erreur augmente.
 
-Prudence : les valeurs sont très petites, les variables qui se ressemblent se
-partagent l'importance, et ce n'est pas une preuve de cause à effet.
+  Dans l'ordre : rendement moyen sur 22 jours, sur 60 jours, écart à la moyenne
+  sur 20 jours, amplitude de la veille, amplitude sur 5 jours, VIX, S&P 500.
 
-12.5 Le test final sur 3 jours
-------------------------------
+  Interprétation possible (non démontrée) : la tendance récente du prix renseigne
+  sur le niveau d'agitation à venir.
+  Prudence : les effets sont faibles (au plus environ 1,4 % de l'erreur
+  quadratique), les variables semblables se partagent l'importance, et ce n'est
+  pas une preuve de cause à effet.
+
+13.5 Le test final sur 3 jours
+
   Date                     20/11      23/11      24/11
   Rendement réel          -4,73 %    +3,80 %    -1,66 %
   Rendement prévu         +0,06 %    +0,05 %    +0,11 %
   Amplitude réelle         4,73 %     3,80 %     1,66 %
   Amplitude prévue         1,82 %     2,07 %     2,04 %
   Amplitude selon EWMA     1,27 %     1,47 %     1,61 %
+  Prix réel                3 515      3 651      3 591
+  Prix prévu               3 688      3 517      3 655
 
-  Rendement : erreur (MAE) de 3,44 % pour Ridge, 3,39 % pour "zéro".
-  Amplitude : erreur (RMSE) de 1,96 % pour le boosting, 2,41 % pour l'EWMA.
+  Rendement : MAE de 3,44 % pour Ridge, 3,39 % pour "zéro".
+  Amplitude : RMSE de 1,96 % pour le boosting, 2,41 % pour l'EWMA.
 
-Trois jours, c'est beaucoup trop peu pour conclure. Ces jours étaient en plus
-exceptionnellement agités.
+  Trois jours ne permettent aucune conclusion, et ces jours étaient
+  exceptionnellement agités.
 
 
 ================================================================================
-ÉTAPE 13 - LES LIMITES
+ÉTAPE 14 - LES DIFFICULTÉS RENCONTRÉES
 ================================================================================
 
-  - Le meilleur modèle est choisi sur les mêmes 600 jours qui servent à le noter,
-    ce qui rend son score un peu optimiste.
+Pour chacune : le problème, ce qu'on a fait, ce qu'on en retient.
+
+1. Un signal presque inexistant
+   Problème : battre "zéro" avec p = 0,03 pouvait faire croire à une réussite.
+   Action   : ajout d'une seconde référence, la moyenne historique.
+   Leçon    : le choix de la référence peut changer la conclusion.
+
+2. Une validation trop courte et trop optimiste
+   Problème : la première version utilisait 8 blocs de 20 jours (160 jours), qui
+              servaient à la fois à régler et à noter.
+   Action   : 600 jours, et réglage sur des dates antérieures.
+   Leçon    : on ne note pas un modèle sur les données qui l'ont réglé.
+
+3. Un test anti-fuite insuffisant
+   Problème : le premier test coupait la fin de la série. Une variable utilisant
+              le jour même serait passée inaperçue.
+   Action   : on déforme les données à partir de t0 et on vérifie jusqu'à t0.
+   Leçon    : un test doit pouvoir échouer sur l'erreur que l'on redoute.
+
+4. Une mesure trompeuse
+   Problème : la prévision "rendement nul" affichait 0,6 % de bonnes directions,
+              car zéro n'a pas de signe.
+   Action   : indicateur laissé vide pour cette référence.
+   Leçon    : vérifier qu'un indicateur a un sens avant de le commenter.
+
+5. Choisir la bonne mesure d'erreur
+   Problème : avec la MAE, prévoir trop bas l'amplitude est avantagé.
+   Action   : RMSE pour l'amplitude, MAE pour le rendement.
+
+6. Un niveau de preuve fragile
+   Problème : la p-value du boosting passe de 0,15 à 0,04-0,07 selon le calcul.
+   Action   : conclusion formulée avec prudence.
+
+7. Des détails dans les données
+   - Pétrole négatif en avril 2020 : traité comme valeur manquante.
+   - Calendriers différents entre marchés : alignement sur les dates de l'or,
+     puis décalage d'un jour.
+   - Arrêt automatique du boosting : désactivé, car il tire au hasard.
+
+8. Des données anciennes parfois incohérentes (constat hors notebook)
+   Avant la période d'évaluation (4 902 jours du fichier de l'or) :
+     - 500 jours où le plus haut est égal au plus bas ;
+     - 292 jours où la clôture est hors de l'intervalle [plus bas, plus haut] ;
+     - un volume inférieur à 100 pour 1 857 jours.
+   Pendant l'évaluation et le test : aucun des deux premiers problèmes, et un
+   volume bien plus élevé.
+   Nos variables n'utilisent que la clôture, mais ces constats jettent un doute
+   sur la qualité d'une partie de l'historique d'apprentissage. La cause n'a pas
+   été vérifiée et l'effet sur les résultats n'a pas été mesuré.
+
+
+================================================================================
+ÉTAPE 15 - LES LIMITES
+================================================================================
+
+  - Le meilleur modèle est choisi sur les 600 jours qui servent à le noter : son
+    score est un peu optimiste.
   - Les réglages sont faits une seule fois, sur une période plus calme.
-  - Les 3 jours de test avaient déjà été regardés avec une version précédente du
-    notebook.
+  - Les 3 jours de test avaient déjà été vus avec une version précédente.
   - L'amplitude est une mesure très bruitée de l'agitation.
-  - On n'a testé aucune stratégie d'achat/vente ni compté de frais : un gain
-    statistique n'est pas un gain d'argent.
+  - Qualité incertaine d'une partie des données anciennes.
+  - Aucune stratégie d'achat/vente ni aucun frais : un gain statistique n'est pas
+    un gain d'argent.
+  - La sensibilité à la graine aléatoire et au choix des 600 jours n'a pas été
+    étudiée.
 
-Pistes d'amélioration : utiliser la méthode HAC dans le test, refaire les
-réglages au fil du temps, tester d'autres variables.
+
+################################################################################
+  PARTIE D - APPROFONDISSEMENT ET PERSPECTIVES
+################################################################################
+
+Rien dans cette partie n'a été fait dans le projet. La présenter au conditionnel.
+En choisir 3 à l'oral ; garder les autres pour les questions.
+
+D.1 Relier les résultats à la théorie
+-------------------------------------
+Efficience des marchés (Fama, 1970)
+  Dans sa forme faible, les prix passés ne permettent pas de prévoir
+  durablement les rendements : sinon des investisseurs en profiteraient et
+  l'avantage disparaîtrait. Notre résultat sur la direction va dans ce sens. Il
+  ne le démontre pas : nous n'avons testé que certains modèles et variables.
+
+La marche aléatoire est dure à battre (Meese et Rogoff, 1983)
+  Sur les taux de change, des modèles économiques ne faisaient pas mieux qu'une
+  prévision "sans changement". Notre référence "rendement nul" joue ce rôle.
+
+La volatilité se regroupe en paquets (Engle, 1982 ; Bollerslev, 1986)
+  C'est le point de départ des modèles ARCH et GARCH, et ce que montre notre test
+  sur les rendements au carré. Prévoir l'agitation ne contredit pas
+  l'efficience : cela ne dit pas dans quel sens le prix ira.
+
+D.2 Les pistes, de la plus utile à la plus ambitieuse
+-----------------------------------------------------
+1. Mieux mesurer la volatilité
+   Avec des données dans la journée ("volatilité réalisée", Andersen et
+   Bollerslev, 1998), ou avec le plus haut et le plus bas du jour (Parkinson,
+   1980 ; Garman et Klass, 1980). Une cible moins bruitée rendrait les écarts
+   entre modèles plus visibles. Attention : nos données anciennes de plus haut et
+   plus bas sont douteuses (difficulté 8).
+
+2. Utiliser la volatilité implicite (indice GVZ)
+   Il résume ce que le marché des options sur l'or attend comme agitation. C'est
+   une information tournée vers l'avenir, contrairement à nos variables.
+
+3. Comparer à un modèle GARCH sur les mêmes 600 jours
+   Référence classique de la volatilité, plus exigeante qu'une EWMA. Il faudrait
+   comparer sur la même cible.
+
+4. Renforcer la preuve statistique
+   Intégrer la variance HAC au test ; utiliser le Model Confidence Set (Hansen,
+   Lunde et Nason, 2011), qui garde l'ensemble des modèles qu'on ne peut pas
+   départager et tient compte des comparaisons multiples.
+
+5. Une autre mesure d'erreur : QLIKE (Patton, 2011)
+   Perte adaptée à la prévision de la variance quand elle est mesurée avec du
+   bruit. Il faudrait prévoir la variance plutôt que l'amplitude.
+
+6. Prévoir un intervalle plutôt qu'une valeur
+   Régression quantile (le boosting de scikit-learn la propose) : "demain, le
+   rendement sera entre -a et +b dans 90 % des cas". Utile pour mesurer un risque
+   (Value at Risk).
+
+7. Allonger l'horizon
+   Une semaine ou un mois : les variables économiques pourraient y compter
+   davantage. Les périodes se chevauchant, le test devrait alors tenir compte de
+   la dépendance entre erreurs.
+
+8. S'adapter au changement
+   Refaire les réglages régulièrement ; comparer une fenêtre glissante (on oublie
+   le passé lointain) à notre fenêtre qui grandit.
+
+9. Mesurer la valeur économique
+   Simuler une stratégie qui réduit la position quand l'agitation prévue est
+   forte, avec les frais de transaction.
+
+10. Combiner les modèles
+    Faire la moyenne de l'EWMA, du HAR et du boosting est souvent plus stable
+    qu'un seul modèle.
 
 
-================================================================================
-ANNEXE A - QUESTIONS POSSIBLES À LA SOUTENANCE
-================================================================================
+################################################################################
+  PARTIE E - QUESTIONS DU JURY (3 points)
+################################################################################
 
+Méthode pour répondre
+  1. Écouter jusqu'au bout, reformuler si la question n'est pas claire.
+  2. Répondre d'abord en une phrase, puis justifier.
+  3. Si on ne l'a pas testé : le dire, puis dire ce qu'on attendrait et comment
+     on le vérifierait.
+     "Nous ne l'avons pas testé. Je m'attendrais à ..., et pour le vérifier
+     nous pourrions ..."
+  4. Ne jamais inventer un chiffre.
+
+
+E.1 Données et cibles
+---------------------
 Q : Pourquoi ne pas prévoir le prix ?
-R : Il n'est pas stationnaire, et les arbres ne savent pas sortir des valeurs
-    déjà vues. Un graphique de prix prévus paraît bon simplement parce qu'il
-    recopie le prix de la veille.
+R : Il n'est pas stationnaire (ADF p = 0,62), et les arbres ne savent pas sortir
+    des valeurs déjà vues. Un graphique de prix prévus paraît bon simplement
+    parce qu'il recopie le prix de la veille.
 
-Q : Ridge bat "zéro" avec p = 0,03. N'est-ce pas un signal ?
-R : La moyenne historique fait presque aussi bien. Le gain vient de la tendance
-    à la hausse, pas des variables.
+Q : Pourquoi le logarithme ?
+R : Les rendements s'additionnent d'un jour à l'autre, ils sont comparables quel
+    que soit le niveau de prix, et proches des pourcentages.
 
-Q : 55,8 % de bonnes directions, est-ce bon ?
-R : Non. Répondre "hausse" tous les jours donne 55,3 %.
+Q : Comment retrouvez-vous un prix ?
+R : Prix de la veille x exp(rendement prévu). C'est une approximation : la
+    moyenne d'une exponentielle diffère un peu de l'exponentielle de la moyenne.
 
+Q : Pourquoi |r| pour la volatilité ?
+R : C'est simple et disponible avec des clôtures quotidiennes, mais bruité. Si
+    les rendements étaient gaussiens et centrés, la moyenne de |r| vaudrait
+    environ 0,8 fois l'écart-type : on prévoit une grandeur proportionnelle à la
+    volatilité, pas la volatilité elle-même.
+
+Q : Quelles sont les limites de la source GC=F ?
+R : C'est un contrat à terme : une série continue enchaîne des échéances
+    successives, ce qui peut créer des sauts artificiels. Nous ne l'avons pas
+    corrigé. Nous avons aussi relevé des incohérences dans les données anciennes
+    (clôture hors de l'intervalle du jour, volumes très faibles).
+
+Q : Comment traitez-vous les valeurs extrêmes ?
+R : Nous les gardons : elles sont réelles et importantes pour le risque. La MAE
+    limite leur poids pour le rendement.
+
+
+E.2 Variables et fuite
+----------------------
 Q : Comment savez-vous qu'il n'y a pas de fuite ?
 R : Décalage d'un jour, normalisation sur l'entraînement seul, découpage dans
-    l'ordre du temps et test par déformation du futur.
+    l'ordre du temps et test par déformation du futur. Le test porte sur les
+    variables et à une date ; il ne vérifie pas les heures de clôture.
 
+Q : Pourquoi décaler aussi les indicateurs extérieurs ?
+R : Au moment de prévoir le jour t, leur valeur du jour t n'est pas connue. Les
+    marchés ne ferment pas tous à la même heure.
+
+Q : Pourquoi 10 retards et ces fenêtres de 5, 22 et 60 jours ?
+R : Ce sont environ une semaine, un mois et trois mois de bourse. Le nombre de
+    retards est un choix ; nous ne l'avons pas optimisé.
+
+Q : 34 variables qui se ressemblent, est-ce un problème ?
+R : Oui pour une régression classique : poids instables. Ridge répond à cela, et
+    les arbres y sont moins sensibles. Mais l'importance se répartit entre
+    variables proches.
+
+
+E.3 Validation
+--------------
+Q : Pourquoi pas une validation croisée classique ?
+R : Elle mélange les dates : on apprendrait avec le futur.
+
+Q : Pourquoi une fenêtre qui grandit plutôt que glissante ?
+R : Pour utiliser tout le passé, utile quand le signal est faible. Une fenêtre
+    glissante s'adapterait plus vite aux changements ; non testée.
+
+Q : Pourquoi réentraîner tous les 60 jours et pas tous les jours ?
+R : Compromis avec le temps de calcul. Les variables, elles, sont mises à jour
+    chaque jour. L'effet d'un réentraînement plus fréquent n'a pas été testé.
+
+Q : Pourquoi seulement 3 jours de test ?
+R : C'est un choix du protocole. C'est trop peu pour conclure : nos conclusions
+    reposent sur les 600 jours.
+
+Q : Les 600 jours sont-ils vraiment hors échantillon ?
+R : Ils n'ont servi ni à l'apprentissage du moment ni au réglage. Mais nous
+    choisissons le meilleur modèle en les regardant, ce qui rend son score un peu
+    optimiste.
+
+
+E.4 Modèles
+-----------
 Q : Pourquoi Ridge et pas Lasso ?
 R : Nos variables se ressemblent. Ridge répartit les poids ; Lasso en choisirait
     quelques-unes de façon instable. Lasso n'a pas été testé.
 
+Q : Ridge sur des retards, quel lien avec un modèle autorégressif ?
+R : Avec les seuls retards, c'est un modèle AR dont les coefficients sont
+    pénalisés. Nous ajoutons d'autres variables.
+
+Q : Que signifie un alpha de 66 000 ?
+R : Les poids sont fortement écrasés vers zéro : la prévision est presque
+    constante, proche de la moyenne. Le réglage indique qu'il y a peu à apprendre.
+
+Q : Pourquoi le boosting plutôt qu'une forêt aléatoire ?
+R : La forêt fait la moyenne d'arbres construits séparément ; le boosting les
+    construit pour corriger les erreurs précédentes, avec un contrôle fin par le
+    taux d'apprentissage. La forêt n'a pas été testée.
+
 Q : Pourquoi pas un réseau de neurones (LSTM) ?
-R : Le signal est faible et on a environ 5 400 jours : un modèle plus souple
-    risque surtout d'apprendre le hasard. Il n'a pas été testé.
+R : Signal faible et environ 5 400 jours : un modèle plus souple risque surtout
+    d'apprendre le hasard. Non testé.
 
+Q : Comment évitez-vous le surapprentissage ?
+R : Arbres petits (profondeur 2 ou 3), nombre minimum de jours par feuille,
+    apprentissage lent, pénalité, et mesure hors échantillon.
+
+Q : Pourquoi désactiver l'arrêt anticipé ?
+R : La version intégrée tire son jeu de validation au hasard, ce qui casse
+    l'ordre du temps. Le nombre d'arbres est réglé à la place.
+
+Q : Pourquoi une recherche aléatoire et pas une grille ?
+R : Avec 6 ou 7 réglages, une grille coûte très cher. Le tirage aléatoire
+    explore plus de valeurs de chacun pour le même budget (Bergstra et Bengio,
+    2012). 40 tirages est un compromis.
+
+Q : Le résultat dépend-il de la graine aléatoire ?
+R : Peut-être. Nous l'avons fixée pour la reproductibilité mais n'avons pas
+    étudié cette sensibilité ; il faudrait relancer avec plusieurs graines.
+
+Q : HAR est-il utilisé comme chez Corsi ?
+R : Non : Corsi utilise la volatilité réalisée à partir de données dans la
+    journée. Nous reprenons l'idée des trois horizons avec |r|.
+
+
+E.5 Métriques et tests
+----------------------
+Q : Pourquoi deux mesures différentes ?
+R : MAE pour le rendement, peu sensible aux extrêmes ; RMSE pour l'amplitude,
+    car on veut prévoir une moyenne.
+
+Q : Avec la RMSE, le classement des rendements change-t-il ?
+R : Oui : le boosting (prix + macro) a la plus petite RMSE (0,01486 contre
+    0,01490 pour zéro). L'écart est d'environ 0,3 % et n'a pas été testé. Nous
+    avions choisi la MAE comme critère pour cette cible.
+
+Q : Qu'est-ce qu'une p-value de 0,15 ?
+R : Si les deux méthodes se valaient, on verrait un tel écart environ 15 fois sur
+    100. Ce n'est pas la probabilité qu'elles soient égales.
+
+Q : Ridge bat "zéro" avec p = 0,03. N'est-ce pas un signal ?
+R : La moyenne historique fait presque aussi bien. Le gain vient de la tendance à
+    la hausse, pas des variables.
+
+Q : 55,8 % de bonnes directions, est-ce bon ?
+R : Non. Répondre "hausse" tous les jours donne 55,3 %.
+
+Q : Votre test tient-il compte de l'autocorrélation ?
+R : Pas dans le notebook : à un jour, la version classique suppose les écarts non
+    corrélés. Un calcul à part avec Newey-West donne p entre 0,04 et 0,07 pour le
+    boosting, au lieu de 0,15. Nous restons prudents.
+
+Q : Et les comparaisons multiples ?
+R : Avec 5 modèles d'amplitude, Bonferroni demande p < 0,01 : aucune valeur n'y
+    parvient pour le boosting.
+
+Q : Pourquoi un test particulier pour les modèles emboîtés ?
+R : "Zéro" est le cas de Ridge où tous les coefficients sont nuls. La loi
+    habituelle du test est alors faussée ; Clark-West corrige cela.
+
+Q : Un gain de 1,7 % est-il utile ?
+R : Nous ne le savons pas : il faudrait le traduire en décision (taille d'une
+    position, mesure de risque) et compter les frais.
+
+
+E.6 Résultats et recul
+----------------------
 Q : Votre conclusion économique ?
-R : Prévoir la direction à un jour est quasiment impossible, ce qui est
-    cohérent avec un marché efficient. L'agitation se prévoit en partie, mais
-    une simple moyenne pondérée en capte déjà l'essentiel.
+R : La direction à un jour est quasiment imprévisible avec nos données, ce qui
+    est cohérent avec un marché efficient. L'agitation se prévoit en partie, et
+    une moyenne pondérée en capte déjà l'essentiel.
+
+Q : Votre projet est-il un échec, puisque rien ne bat les références ?
+R : Non : nous avons un protocole qui évite de croire à un faux signal, et une
+    réponse claire sur ce qui est prévisible ou non.
+
+Q : Pourquoi les pics ne sont-ils pas prévus ?
+R : Ils viennent souvent d'événements nouveaux, absents des données passées.
+
+Q : Pourquoi les résidus du boosting sont-ils encore corrélés ?
+R : Le modèle n'a pas capté toute la persistance de l'agitation. Pistes : plus de
+    mémoire, un GARCH, ou une meilleure mesure de la volatilité.
+
+Q : Les variables macro servent-elles à quelque chose ?
+R : Le boosting fait mieux avec que sans pour l'amplitude, mais leur importance
+    est faible derrière les variables de prix, et nous n'avons pas testé cet
+    apport directement.
+
+Q : Que feriez-vous avec un mois de plus ?
+R : Mieux mesurer la volatilité, ajouter la volatilité implicite, comparer à un
+    GARCH et renforcer le test statistique.
 
 
-================================================================================
-ANNEXE B - PETIT LEXIQUE
-================================================================================
+################################################################################
+  PARTIE F - AIDE-MÉMOIRE
+################################################################################
 
+F.1 Les chiffres à retenir
+--------------------------
+  Données                      5 505 jours (2005 à 2026), 5 444 utilisables
+  Variables                    34 (24 de prix, 10 extérieures)
+  Découpage                    4 841 réglage / 600 évaluation / 3 test
+  Blocs                        10 blocs de 60 jours
+  Réglage                      40 tirages x 10 blocs
+  Rendement, Ridge vs zéro     -0,35 %   p = 0,030
+  Moyenne vs zéro              -0,34 %   p = 0,031
+  Sens deviné                  55,8 % contre 55,3 % ("toujours hausse")
+  Amplitude, Boosting vs EWMA  -1,7 %    p = 0,15    9 blocs sur 10
+  Avec Newey-West              p = 0,04 à 0,07 (hors notebook)
+
+F.2 Les formules
+----------------
+  Rendement        r(t) = ln P(t) - ln P(t-1)
+  Prix prévu       P(t) prévu = P(t-1) x exp( r prévu )
+  MAE              (1/n) x somme |réel - prévu|
+  RMSE             racine( (1/n) x somme (réel - prévu)^2 )
+  Ridge            min  somme (y - x.b)^2 + alpha x somme b^2
+  HAR              |r(t)| = b0 + b1 |r(t-1)| + b2 moy5 + b3 moy22
+  EWMA             moyenne des |r| passés, poids proportionnels à 0,94^ancienneté
+  Boosting         F(m) = F(m-1) + taux x arbre(m)
+  Diebold-Mariano  DM = moy(d) / racine( var(d) / n ),  d = perte1 - perte2
+  Correction HLN   DM x racine( (n-1) / n )  à l'horizon 1
+
+F.3 Lexique
+-----------
+  ACF / PACF          corrélation d'une série avec son passé (totale / directe)
   Autocorrélation     lien entre une série et son propre passé
   Bruit               la part de hasard qu'on ne peut pas prévoir
   Fuite               utilisation d'une information du futur
+  HAC                 calcul d'incertitude qui tolère des liens entre jours
   Hors échantillon    sur des données que le modèle n'a pas apprises
   Hyperparamètre      réglage choisi avant l'apprentissage
-  p-value             à quel point un résultat serait surprenant si seul le
-                      hasard agissait
+  p-value             à quel point un résultat surprendrait si seul le hasard
+                      agissait
   Référence           méthode très simple qu'un modèle doit battre
+  Régularisation      frein qui empêche un modèle de trop coller aux données
   Rendement           variation relative du prix
+  Résidu              différence entre la réalité et la prévision
   Stationnaire        au comportement stable dans le temps
-  Surapprentissage    apprendre par cœur le passé, sans savoir généraliser
+  Surapprentissage    apprendre le passé par cœur sans savoir généraliser
   Volatilité          intensité des variations du prix
   Walk-forward        apprendre sur le passé, prévoir la suite, avancer,
                       recommencer
+
+F.4 Références bibliographiques
+-------------------------------
+Vérifier les références avant de les afficher sur une diapo.
+  Andersen et Bollerslev (1998), International Economic Review
+  Bergstra et Bengio (2012), Journal of Machine Learning Research
+  Bollerslev (1986), Journal of Econometrics
+  Clark et West (2007), Journal of Econometrics
+  Corsi (2009), Journal of Financial Econometrics
+  Diebold et Mariano (1995), Journal of Business & Economic Statistics
+  Engle (1982), Econometrica
+  Fama (1970), Journal of Finance
+  Friedman (2001), Annals of Statistics (gradient boosting)
+  Garman et Klass (1980), Journal of Business
+  Hansen, Lunde et Nason (2011), Econometrica
+  Harvey, Leybourne et Newbold (1997), International Journal of Forecasting
+  Hoerl et Kennard (1970), Technometrics (régression Ridge)
+  Meese et Rogoff (1983), Journal of International Economics
+  Newey et West (1987), Econometrica
+  Parkinson (1980), Journal of Business
+  Patton (2011), Journal of Econometrics
