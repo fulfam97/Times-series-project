@@ -1,0 +1,574 @@
+% Soutenance — Prévision de l'or (Advanced Time Series, ENSAI 3A)
+% Compiler avec XeLaTeX (sur Overleaf : Menu > Compiler > XeLaTeX).
+% Logo : déposer le fichier logo_ensai.png à côté de ce fichier (il est ignoré s'il est absent).
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usetheme{Madrid}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17, every axis plot/.append style={bar shift=0pt}}
+\graphicspath{{figures/}}
+
+% ---------- couleurs ----------
+\definecolor{navy}{HTML}{1F2A44}
+\definecolor{or}{HTML}{B8860B}
+\definecolor{rouge}{HTML}{C0392B}
+\definecolor{vert}{HTML}{2E8B57}
+\definecolor{ambre}{HTML}{D4A017}
+\definecolor{gris}{HTML}{8A8F98}
+\usecolortheme[named=navy]{structure}
+\setbeamercolor{alerted text}{fg=or}
+\setbeamercolor{block title}{bg=navy,fg=white}
+\setbeamercolor{block body}{bg=navy!6}
+\setbeamercolor{block title alerted}{bg=or,fg=white}
+\setbeamercolor{block body alerted}{bg=or!8}
+\setbeamercolor{block title example}{bg=vert,fg=white}
+\setbeamercolor{block body example}{bg=vert!7}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% ---------- logo (facultatif) ----------
+\newcommand{\logoensai}[1]{\IfFileExists{logo_ensai.png}{\includegraphics[height=#1]{logo_ensai.png}}{\IfFileExists{logo_ensai.jpg}{\includegraphics[height=#1]{logo_ensai.jpg}}{}}}
+\logo{\logoensai{0.6cm}\hspace{2mm}\vspace{-1mm}}
+
+% ---------- titre de diapositive : l'orateur (sous-titre) est affiché à droite ----------
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.4ex,leftskip=0.35cm,rightskip=0.35cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\hfill{\normalsize\color{or!80!white}\itshape\insertframesubtitle}%
+  \end{beamercolorbox}}
+
+\title[Prévision de l'or]{Prévoir le cours de l'or}
+\subtitle{Le rendement est imprévisible, sa volatilité ne l'est pas}
+\author[Batiste, Anis, Emma, Sacha, Maxime]{Batiste \and Anis \and Emma \and Sacha \and Maxime}
+\institute[ENSAI]{ENSAI · 3\textsuperscript{e} année · \textit{Advanced Time Series}}
+\date[4 décembre 2026]{Soutenance du 4 décembre 2026}
+\titlegraphic{\logoensai{1.3cm}}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Plan}{Batiste}
+  \tableofcontents
+\end{frame}
+
+% =====================================================================
+\section{Introduction}
+
+\begin{frame}{Peut-on prévoir le cours de l'or à 1 jour ?}{Batiste}
+  \begin{columns}[T]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\linewidth]{fig_prix_rendements.png}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{itemize}\setlength\itemsep{0.8em}
+        \item Contrat à terme COMEX \texttt{GC=F}, clôture quotidienne, 2005-2026
+        \item {\Large\color{or}\textbf{5\,318 \$}}\\ pic du 29 janvier 2026
+        \item {\Large\color{rouge}\textbf{$-11{,}4$ \%}}\\ le lendemain, en une séance
+        \item {\Large\color{navy}\textbf{29 \%}}\\ volatilité annualisée sur l'année de test (18 \% avant)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{alertblock}{Deux cibles}
+    la \textbf{direction} : le log-rendement $r_t = \ln(P_t/P_{t-1})$ \quad et \quad l'\textbf{amplitude} : la volatilité
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Un protocole commun à tous les modèles}{Batiste}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{1. Données}
+        \begin{itemize}
+          \item Or : \texttt{GC=F}, 2005-2026 (Yahoo Finance)
+          \item Marchés : dollar, VIX, GVZ, taux 10 ans, pétrole, S\&P 500
+          \item Externes : risque géopolitique (GPRD), taux réels
+        \end{itemize}
+      \end{block}
+      \begin{block}{2. Découpage}
+        \begin{itemize}
+          \item Test : \textbf{252 derniers jours} (2 déc. 2025 $\to$ 2 déc. 2026)
+          \item Train : tout ce qui précède
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{3. Prévision en walk-forward}
+        \begin{itemize}
+          \item Chaque jour, prévision avec l'information de la veille
+          \item Paramètres réestimés tous les 20 jours
+          \item $h=1$ jour (principal), $h=2,3$ (robustesse)
+        \end{itemize}
+      \end{block}
+      \begin{block}{4. Évaluation}
+        \begin{itemize}
+          \item Rendement : RMSE, bonne direction
+          \item Volatilité : QLIKE, RMSE de $|r_t|$
+          \item Tests : Diebold-Mariano, Kupiec (VaR)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \medskip
+  \centering Référence à battre : le \alert{naïf}, « le prix de demain est celui d'aujourd'hui »
+\end{frame}
+
+% =====================================================================
+\section{Analyse exploratoire et ARIMA}
+
+\begin{frame}{Les rendements sont stationnaires, mais pas gaussiens}{Batiste}
+  \begin{columns}[T]
+    \begin{column}{0.38\textwidth}
+      \begin{block}{Loi des rendements}
+        \begin{itemize}\setlength\itemsep{0.5em}
+          \item Kurtosis \alert{\textbf{9,2}} (loi normale : 3) : queues épaisses
+          \item Skewness \textbf{$-0{,}48$} : fortes baisses plus fréquentes
+          \item Jarque-Bera : $p \approx 0$, normalité rejetée
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \textbf{Stationnarité : deux tests aux hypothèses opposées}\par\medskip
+      \resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+        \toprule
+        Série & \begin{tabular}[c]{@{}c@{}}ADF\\ \scriptsize $H_0$ : racine unitaire\end{tabular} & \begin{tabular}[c]{@{}c@{}}KPSS\\ \scriptsize $H_0$ : stationnaire\end{tabular} & Conclusion \\
+        \midrule
+        Prix & $p = 0{,}91$ & $p < 0{,}01$ & \textcolor{rouge}{non stationnaire} \\
+        Log-rendements & $p < 0{,}001$ & $p > 0{,}10$ & \textcolor{vert}{stationnaire} \\
+        \bottomrule
+      \end{tabular}}
+      \bigskip
+
+      Les deux tests concordent.\par\medskip
+      $\Rightarrow$ On modélise $r_t = \ln(P_t/P_{t-1})$, donc \alert{$d = 0$} dans les ARIMA.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Rendements non corrélés, mais leur carré l'est : l'effet ARCH}{Batiste}
+  \begin{columns}[c]
+    \begin{column}{0.40\textwidth}
+      \centering\includegraphics[height=0.78\textheight]{c_acf.png}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{block}{ACF de $r_t \approx 0$}
+        Pas de prévisibilité linéaire de la direction (efficience faible).
+      \end{block}
+      \begin{alertblock}{ACF de $r_t^2 > 0$, et durable}
+        Les grosses variations se suivent : \textbf{clusters de volatilité} (effet ARCH).
+      \end{alertblock}
+      \medskip
+      \textbf{La suite du projet}
+      \begin{itemize}
+        \item Moyenne : ARIMA
+        \item Volatilité : FARIMA, GARCH, Machine Learning
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ARIMA : le meilleur modèle est une constante}{Batiste}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\setlength\itemsep{0.4em}
+        \item Grille ARMA$(p,q)$, $p,q \le 5$, sur $r_t$ ($d=0$)
+        \item BIC $\to$ \textbf{ARMA(0,0)} : une constante
+        \item AIC $\to$ ARMA(4,4), pour un gain de vraisemblance très faible
+        \item Résidus : Ljung-Box $p = 0{,}05$
+        \item \alert{Résidus$^2$ : $p \approx 0$, la variance n'est pas constante}
+      \end{itemize}
+      \medskip
+      \includegraphics[width=\linewidth]{02_walkforward_252d.png}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Hors échantillon (252 jours)}\par\medskip
+      \resizebox{\linewidth}{!}{\begin{tabular}{lcc}
+        \toprule
+        Modèle & RMSE $r_t$ (\%) & DM $p$ vs naïf \\
+        \midrule
+        \textbf{Naïf (marche aléatoire)} & \textbf{1,8406} & -- \\
+        Moyenne historique & 1,8426 & 0,48 \\
+        ARMA(0,0) & 1,8426 & 0,47 \\
+        AR(1) & 1,8423 & 0,56 \\
+        \bottomrule
+      \end{tabular}}
+      \bigskip
+      \begin{alertblock}{}
+        Aucun modèle ne bat le naïf : la prévision du prix est quasiment le cours de la veille.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Mémoire longue : FARIMA}
+
+\begin{frame}{Mémoire longue : absente des rendements, forte dans la volatilité}{Anis}
+  \centering\includegraphics[width=0.95\textwidth]{02b_acf.png}
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Rendements $r_t$}
+        GPH : $\hat d = 0{,}06$ ($p = 0{,}50$) : pas de mémoire longue
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{alertblock}{Volatilité $|r_t|$}
+        GPH : $\hat d = 0{,}45$ ($p < 0{,}001$) ; 187 retards sur 252 significatifs
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{FARIMA et ARMA décrivent la même persistance}{Anis}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \[ \Phi(L)\,(1-L)^d\,(y_t-\mu) = \Theta(L)\,\varepsilon_t \]
+      \begin{itemize}\setlength\itemsep{0.3em}
+        \item Codé à la main (absent de \texttt{statsmodels}) : moindres carrés des résidus à un pas
+        \item Rendements : $\hat d \approx 0$, le BIC choisit un bruit blanc
+        \item Volatilité : test LR de $d=0$, $p = 0{,}035$ $\Rightarrow$ $d$ utile à 5 \%
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \resizebox{\linewidth}{!}{\begin{tabular}{lcc}
+        \toprule
+        $|r_t|$ & FARIMA$(2;\,0{,}50;\,1)$ & ARMA(2,1) \\
+        \midrule
+        Persistance & $d = 0{,}50$ & $\phi_1+\phi_2 = 0{,}99$ \\
+        BIC & $-37\,651$ & $\mathbf{-37\,655}$ \\
+        RMSE test & \textbf{1,269 \%} & 1,275 \% \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{c_farima_vol.png}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{alertblock}{Mais résidus$^2$ autocorrélés ($p\approx 0$)}
+        La variance des chocs change dans le temps : c'est le rôle du \textbf{GARCH}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Volatilité conditionnelle : GARCH}
+
+\begin{frame}{GARCH(1,1) Skew-$t$ : une volatilité très persistante}{Emma}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \[ \begin{gathered} r_t = \mu + \varepsilon_t,\qquad \varepsilon_t = \sigma_t z_t \\ \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2 \end{gathered} \]
+      \begin{itemize}\setlength\itemsep{0.3em}
+        \item ARCH-LM : effet ARCH massif ($p < 10^{-45}$)
+        \item Moyenne constante (BIC), comme l'ARIMA
+        \item 3 dynamiques (GARCH, GJR, EGARCH) $\times$ 3 lois (normale, Student, Skew-$t$)
+        \item Loi normale rejetée : $\approx 400$ points de BIC
+        \item \alert{Retenu : GARCH(1,1) Skew-$t$}, seul à passer tous les diagnostics
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\linewidth]{03_conditional_volatility.png}
+      \medskip
+      \resizebox{\linewidth}{!}{\begin{tabular}{ccc}
+        {\Large\color{or}\textbf{0,995}} & {\Large\color{navy}\textbf{128 j}} & {\Large\color{rouge}\textbf{$\eta\approx 4{,}5$}} \\
+        \small persistance $\alpha+\beta$ & \small demi-vie d'un choc & \small queues épaisses
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{La volatilité implicite (GVZ) remplace la mémoire du GARCH}{Emma}
+  \begin{block}{Modèle retenu : GARCH-X Skew-$t$ (covariables connues la veille)}
+    \[ \sigma_t^2 \approx 0{,}025 + 0{,}16\,\sigma_{t-1}^2 + 0{,}62\,\frac{\mathrm{GVZ}_{t-1}^2}{252} + 0{,}055\,\mathrm{SP500}_{t-1}^2 \qquad (\hat\alpha = 0) \]
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \centering{\LARGE\color{or}\textbf{$-114$}}\par\smallskip
+      \small points de BIC en ajoutant GVZ$^2$, volatilité implicite des options sur l'or
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \centering{\LARGE\color{navy}\textbf{$\hat\alpha = 0$}}\par\smallskip
+      \small le choc d'hier n'apporte plus rien : le marché des options l'anticipe
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \centering{\LARGE\color{navy}\textbf{$\approx 0{,}73$}}\par\smallskip
+      \small $= 0{,}62/(1-0{,}16)$ : variance réalisée $\approx \tfrac34$ de l'implicite (prime de risque de variance)
+    \end{column}
+  \end{columns}
+  \bigskip
+  \begin{itemize}
+    \item Sélection pas à pas au BIC : GVZ$^2$, puis chocs du S\&P 500 ; le VIX devient redondant
+    \item Vraisemblance codée à la main : \texttt{arch} n'accepte pas de covariables dans la variance
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Hors échantillon : meilleure QLIKE, mais un risque 2026 sous-estimé}{Emma}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Volatilité à 1 jour} (QLIKE : plus petit = mieux)\par\smallskip
+      \resizebox{\linewidth}{!}{\begin{tabular}{lcc}
+        \toprule
+        Modèle & QLIKE & DM $p$ vs GARCH-X \\
+        \midrule
+        \textbf{GARCH-X} (GVZ$^2$ + SP500$^2$) & \textbf{2,092} & -- \\
+        EWMA ($\lambda = 0{,}94$) & 2,237 & 0,09 \\
+        GARCH(1,1) Skew-$t$ & 2,246 & 0,15 \\
+        Variance 20 jours & 2,291 & -- \\
+        \bottomrule
+      \end{tabular}}
+      \bigskip
+
+      \textbf{VaR à 1 jour} : dépassements (Kupiec $p$)\par\smallskip
+      \resizebox{\linewidth}{!}{\begin{tabular}{lcc}
+        \toprule
+        & VaR 99 \% (2,5 att.) & VaR 95 \% (12,6 att.) \\
+        \midrule
+        GARCH & 6 ($p=0{,}06$) & 20 ($p = 0{,}048$) \\
+        GARCH-X & 5 ($p=0{,}17$) & \textcolor{rouge}{23 ($p = 0{,}007$)} \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth]{c_garch_var99.png}
+      \begin{alertblock}{À retenir}
+        \begin{itemize}
+          \item Prix : aucun modèle ne bat le naïf
+          \item GVZ : meilleure QLIKE, écart non significatif sur un an
+          \item Risque de 2026 sous-estimé (krach du 30 janvier)
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Machine Learning}
+
+\begin{frame}{Machine Learning : deux modèles, deux jeux de variables}{Sacha}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{« Or seul » : 19 variables}
+        \begin{itemize}
+          \item Rendements des 10 derniers jours
+          \item Tendances sur 1 et 3 mois, distance à la moyenne mobile 20 j
+          \item Rendements$^2$ récents (5, 22, 60 jours)
+        \end{itemize}
+      \end{alertblock}
+      \begin{alertblock}{« Or + marchés » : 30 variables}
+        \begin{itemize}
+          \item Les 19 variables de l'or
+          \item + dollar, S\&P 500, pétrole, taux 10 ans, VIX de la veille
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Modèles}
+        \begin{itemize}
+          \item Ridge : régression linéaire pénalisée
+          \item Gradient Boosting d'arbres (perte de Poisson pour $r_t^2$)
+          \item Références : naïf, EWMA, HAR (Corsi)
+        \end{itemize}
+      \end{block}
+      \begin{block}{Rigueur}
+        \begin{itemize}
+          \item Colinéarité : corrélations et VIF, 2 variables retirées
+          \item Hyperparamètres : validation croisée temporelle, train seul
+          \item Diebold-Mariano + correction de Holm
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Le ML ne prévoit pas la direction, mais suit mieux la volatilité}{Sacha}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \textbf{Rendement : comme le naïf}
+      \begin{itemize}\setlength\itemsep{0.3em}
+        \item RMSE \textbf{1,84 \%} pour tous les modèles
+        \item Bonne direction $\approx$ \textbf{50 \%} (pile ou face)
+        \item Ridge : pénalité énorme, coefficients $\approx 0$
+        \item Boosting « or + marchés » pire que le naïf à 3 jours ($p_{\text{Holm}} = 0{,}01$)
+      \end{itemize}
+      \medskip
+      \begin{alertblock}{}
+        Les variables de marché n'aident pas. Variables clés : volatilité des 5 derniers jours, tendance sur 1 mois.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \centering\textbf{Variance : QLIKE à 1 jour} (plus petit = mieux)\par
+      \begin{tikzpicture}
+        \begin{axis}[xbar, scale only axis, width=0.5\linewidth, height=4.3cm, xmin=2.0, xmax=2.45,
+          ytick={1,...,5}, yticklabels={Ridge -- or + marchés,HAR,EWMA,Boosting -- or + marchés,Boosting -- or seul},
+          y dir=reverse, bar width=10pt, enlarge y limits=0.15,
+          nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3, use comma},
+          xtick=\empty, axis x line=none, axis y line*=left,
+          yticklabel style={font=\footnotesize}]
+          \addplot[fill=gris, draw=none] coordinates {(2.376,1) (2.286,2) (2.170,4)};
+          \addplot[fill=navy, draw=none] coordinates {(2.237,3)};
+          \addplot[fill=or, draw=none] coordinates {(2.119,5)};
+        \end{axis}
+      \end{tikzpicture}\par
+      \small Boosting « or seul » meilleur à $h=1,2,3$, mais DM $p = 0{,}28$ vs EWMA
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Extensions et gestion du risque}
+
+\begin{frame}{Données externes et modèles récents}{Maxime}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{04d_feature_importance.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Données externes}
+        \begin{itemize}
+          \item GVZ : volatilité implicite des options sur l'or
+          \item GPRD : risque géopolitique quotidien (Fed)
+          \item Taux réels et inflation anticipée à 10 ans (FRED)
+        \end{itemize}
+      \end{block}
+      \begin{block}{Modèles récents}
+        \begin{itemize}
+          \item LSTM : réseau récurrent, séquences de 20 jours
+          \item Chronos-2 : modèle de fondation (Amazon, 2025), \emph{zero-shot}
+        \end{itemize}
+      \end{block}
+      {\small\alert{GVZ est de loin la variable la plus utile, puis le risque géopolitique.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Volatilité : tous les modèles battent le naïf, de peu entre eux}{Maxime}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \centering\textbf{Volatilité $|r_t|$ à 1 jour : RMSE (\%) sur 252 jours}\par
+      \begin{tikzpicture}
+        \begin{axis}[xbar, scale only axis, width=0.48\linewidth, height=5.2cm, xmin=1.0, xmax=2.0,
+          ytick={1,...,9}, yticklabels={GARCH-X (GVZ² + SP500²),Boosting (+ GVZ{,} GPRD{,} TIPS),Boosting (tech. + macro),Chronos-2 (zero-shot),LSTM,FARIMA(2{,} d{,} 1),ARMA(2{,}1),GARCH(1{,}1) Skew-t,Naïf ($|r_{t-1}|$)},
+          y dir=reverse, bar width=8pt, enlarge y limits=0.07,
+          nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3, use comma},
+          xtick=\empty, axis x line=none, axis y line*=left, yticklabel style={font=\footnotesize}]
+          \addplot[fill=or, draw=none] coordinates {(1.239,1) (1.240,2)};
+          \addplot[fill=gris, draw=none] coordinates {(1.256,3) (1.267,5) (1.269,6) (1.275,7) (1.277,8)};
+          \addplot[fill=navy, draw=none] coordinates {(1.267,4)};
+          \addplot[fill=rouge, draw=none] coordinates {(1.831,9)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      {\LARGE\color{or}\textbf{$-32$ \%}}\par
+      \small d'erreur pour le meilleur modèle par rapport au naïf\par\bigskip
+      {\LARGE\color{navy}\textbf{$\approx 3$ \%}}\par
+      \small d'écart entre le meilleur et le moins bon des 8 autres modèles\par\bigskip
+      \begin{alertblock}{Rendement}
+        Aucun modèle ne bat le naïf : RMSE $\approx 1{,}84$ \%, soit $\approx 84$ \$ sur le prix à 1 jour.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Application : une VaR dynamique sort de la zone rouge}{Maxime}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{05_var99_simple.png}
+      \medskip
+      \textbf{VaR 99 \% à 1 jour} : perte qui ne devrait être dépassée que 1 \% des jours, soit $\approx 2{,}5$ jours sur 252.\par\smallskip
+      Sans prévoir la direction, un gérant ajuste chaque jour sa position pour garder un risque constant.
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \textbf{Zones de Bâle} (dépassements sur 252 jours)\par\medskip
+      \begin{tabular}{@{}cl@{}}
+        \tikz\node[circle,fill=rouge,text=white,minimum size=9mm,font=\bfseries]{21}; & \begin{tabular}[c]{@{}l@{}}\textbf{Rouge} (10 et +)\\ VaR statique normale\end{tabular} \\[6mm]
+        \tikz\node[circle,fill=ambre,text=white,minimum size=9mm,font=\bfseries]{5}; & \begin{tabular}[c]{@{}l@{}}\textbf{Jaune} (5 à 9)\\ GARCH-X, Boosting, LSTM\end{tabular} \\[6mm]
+        \tikz\node[circle,fill=vert,text=white,minimum size=9mm,font=\bfseries]{3}; & \begin{tabular}[c]{@{}l@{}}\textbf{Verte} (0 à 4)\\ Chronos-2 (quantile 1 \%)\end{tabular} \\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Conclusion}
+
+\begin{frame}{Difficultés rencontrées}{Anis}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Données}
+        Prix haut et bas peu fiables : travail sur la clôture
+      \end{block}
+      \begin{block}{Tests peu puissants}
+        252 jours : écarts prometteurs mais non significatifs
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Année de test exceptionnelle}
+        Volatilité presque double, krach de $-11{,}4$ \%
+      \end{block}
+      \begin{block}{Fuite d'information}
+        Variables décalées, réglages sur le train, walk-forward
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Outils incomplets}
+        FARIMA et GARCH-X : vraisemblances codées à la main
+      \end{block}
+      \begin{block}{Travail à cinq}
+        Même test, même réestimation, mêmes exports
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Conclusion et perspectives}{Anis}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{enumerate}\setlength\itemsep{1em}
+        \item \textbf{Le rendement est imprévisible}\\
+          ARIMA, FARIMA, GARCH, ML et Chronos-2 font jeu égal avec le naïf
+        \item \textbf{La volatilité est prévisible}\\
+          Très persistante ; le meilleur signal vient des options (GVZ)
+        \item \textbf{Une utilité concrète : le risque}\\
+          Une VaR dynamique sort de la zone rouge de la VaR statique
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{alertblock}{Perspectives}
+        \begin{itemize}\setlength\itemsep{0.4em}
+          \item Expected Shortfall 97,5 \% : gravité des pertes au-delà de la VaR (FRTB)
+          \item Fenêtre glissante ou changement de régime, pour s'adapter à une année comme 2026
+          \item Volatilité réalisée intrajournalière : une cible moins bruitée que $|r_t|$
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  \vfill
+  \logoensai{1.4cm}\par\bigskip
+  {\color{navy}\Huge\bfseries Merci de votre attention}\par\bigskip
+  {\Large\color{or}\textit{Questions ?}}\par\vfill
+  Batiste \quad Anis \quad Emma \quad Sacha \quad Maxime\par
+  \small ENSAI · Advanced Time Series · 4 décembre 2026
+  \vfill
+\end{frame}
+
+\end{document}
